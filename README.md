@@ -26,7 +26,7 @@ signs, and can't prove a computer is clean.
 
 **The easy way**
 
-1. Download `9D-Guard-Mac.zip` from the newest entry on this repository's Releases page.
+1. Download `9D-Guard-Mac.zip` from the newest entry on the [Releases page](https://github.com/a9dhub/9d-guard/releases).
 2. Double-click the zip, then move **9D Guard** to Applications.
 3. Open it. The first time, your Mac will say it can't check the app, because it
    isn't registered with Apple yet. Go to System Settings, Privacy & Security,
