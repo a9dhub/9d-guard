@@ -1,0 +1,139 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>9D Guard</title>
+<style>
+:root{--ink:#16130c;--paper:#f7f3e8;--card:#fff;--gold:#e0a516;--good:#1c6b3f;--bad:#b3261e;--mute:#645d4d;--line:#16130c}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}h1{font-size:30px;margin:0;letter-spacing:-.02em}h2{font-size:21px;margin:0 0 10px}
+.tag{font-size:14px;color:var(--mute)}nav{display:flex;gap:8px;margin:22px 0}
+button{font:600 16px/1.2 system-ui,sans-serif;padding:12px 18px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:disabled{opacity:.5;cursor:default}
+.on{background:var(--ink);color:#fff}.gold{background:var(--gold)}.stop{background:var(--bad);color:#fff;margin-left:auto}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:20px;margin:0 0 18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:720px){.two{grid-template-columns:1fr}}
+.hid{background:var(--ink);color:#ffd467;padding:12px 14px;border-radius:10px;margin-top:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.step{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:9px 0;border-top:1px solid #ddd5c1}.step:first-child{border:0}.step b{color:var(--mute)}
+.bad{color:var(--bad);font-weight:600}.good{color:var(--good);font-weight:600}
+.alert{border-color:var(--gold);border-width:4px}dl{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;margin:12px 0}dt{color:var(--mute)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+pre{margin:0;font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap;font-weight:400}ul{margin:10px 0;padding-left:20px}
+.f{display:grid;grid-template-columns:116px 1fr;gap:14px;padding:12px 0;border-top:1px solid #ddd5c1}.pill{font-weight:700;font-size:14px}.w{font:14px/1.5 ui-monospace,monospace;color:var(--mute);overflow-wrap:anywhere}
+nav{flex-wrap:wrap}.big{font-size:20px;padding:18px 26px}.lead{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:0 0 4px}
+.badge{display:inline-block;background:var(--gold);border:2px solid var(--line);border-radius:7px;font-weight:700;font-size:14px;padding:1px 9px;margin-left:8px;vertical-align:middle}
+textarea,input[type=text]{width:100%;font:16px/1.5 system-ui,sans-serif;padding:12px;border:2px solid var(--line);border-radius:10px;background:#fffdf7;color:var(--ink)}textarea{min-height:130px}
+label.l{display:block;font-weight:600;margin:14px 0 6px}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:14px;color:var(--mute)}td,th{padding:8px 10px 8px 0;border-top:1px solid #ddd5c1;overflow-wrap:anywhere}.scroll{overflow-x:auto}.small{padding:6px 12px;font-size:14px}
+[hidden]{display:none!important}
+</style></head><body><main>
+<header><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 4v7" stroke="#16130c" stroke-width="3"/><circle cx="26" cy="5" r="3.5" fill="#e0a516" stroke="#16130c" stroke-width="2"/><circle cx="26" cy="30" r="19" fill="#e0a516" stroke="#16130c" stroke-width="3"/><rect x="13" y="19" width="26" height="15" rx="7" fill="#16130c"/><circle cx="20.500" cy="26.500" r="2.500" fill="#fff"/><circle cx="31.500" cy="26.500" r="2.500" fill="#fff"/><rect x="22" y="38" width="8" height="6" rx="1.500" fill="#16130c"/></svg>
+<div><h1>9D Guard</h1><div class="tag">Early version, for testing. Keep your other protection on.</div></div>
+<button id="stop" class="stop">Stop all AI internet</button></header>
+<nav aria-label="Sections"><button data-t="home">Home</button><button data-t="look">Check a skill</button><button data-t="mine">My agents and skills</button><button data-t="net">Internet</button><button data-t="biz">Business</button><button data-t="demo">Demo</button></nav>
+<div id="err" role="alert"></div><div id="ask" aria-live="polite"></div>
+
+<section data-s="home"><div class="card"><p class="lead" id="lead">Nothing checked yet</p><div class="tag" id="when"></div>
+<div class="row"><button id="sweep" class="gold big">Quick sweep</button><button id="full" class="big">Full checkup</button></div>
+<p class="tag"><b>Quick sweep</b> takes seconds. It looks for the common threats that do the most damage: password stealers, fake installers, hidden startup programs, remote control and crypto miners, plus bad skills and open doors. <b>Full checkup</b> takes longer and compares files with the whole virus list. Neither deletes anything.</p>
+<label><input type="checkbox" id="auto"> Sweep by itself when this computer is quiet</label></div>
+<div id="note" aria-live="polite"></div><div class="card"><h2>Ask the AI helper<span class="badge">Beta</span></h2>It explains what was found and suggests what to do. It runs on this computer, and it can’t change anything itself.<div class="row"><button id="exp">Explain the problems</button></div><div id="expr"></div><details id="mem"><summary>What it has learned about this computer</summary><div id="memr"></div></details></div>
+<div class="card"><h2>Hermes</h2>Start Hermes so it can only reach the internet by asking you.<div class="row"><button id="hermes">Start Hermes with 9D Guard</button></div><div class="tag" id="hmsg" style="margin-top:10px">A Hermes that is already running is not covered. Close it first.</div></div>
+<div id="rep"></div></section>
+
+<section data-s="net" hidden><div class="card"><h2>Sites your AI asked for</h2><div class="tag">Only for an AI started with 9D Guard. It sees which site and how much was sent, not what is inside scrambled (HTTPS) traffic. A site you haven’t marked “always allow” can be sent at most 10 MB.</div><div id="visits" class="scroll"></div></div>
+<div class="card"><h2>Your saved answers</h2><div id="rules"></div></div>
+<div class="card"><h2>Every program online now</h2><div class="tag">This only shows. It doesn't block other programs.</div><div class="row"><button id="traf">Show now</button></div><div id="links" class="scroll"></div></div></section>
+
+<section data-s="mine" hidden><div class="card"><h2>Your agents and skills</h2>See each AI agent and skill on this computer, what it seems able to do, and anything worrying.<div class="row"><button id="inv" class="gold">Diagnose them</button></div></div><div id="invr"></div></section>
+
+<section data-s="look" hidden><div class="card"><h2>Got a skill, package or prompt from someone else?</h2>Check it here before your AI uses it. It is looked at without being run. GitHub links work best.
+<label class="l" for="dl">Link</label><input type="text" id="dl" placeholder="https://github.com/..."><div class="row"><button id="dlb" class="gold">Check this link</button></div>
+<label class="l" for="df">Or a file you already downloaded</label><input type="file" id="df"><div class="row"><button id="dfb">Check this file</button></div></div><div id="dlr"></div><div class="card"><h2>Check a prompt, email or web page</h2>Paste what someone gave you, or give a web address, to look for hidden orders.
+<label class="l" for="txt">Text</label><textarea id="txt"></textarea><label class="l" for="url">Or a web address</label><input type="text" id="url" placeholder="https://">
+<div class="row"><button id="lookb" class="gold">Check it</button></div></div><div id="lookr"></div></section>
+
+<section data-s="biz" hidden><div class="card"><h2>Rules for your business</h2>Set them once, save the file, and open it in 9D Guard on each staff computer.
+<label class="l" for="bn">Business name</label><input type="text" id="bn"><label class="l" for="bc">Who staff should ask</label><input type="text" id="bc" placeholder="Name, phone or email">
+<label class="l" for="ba">Sites AI can always use, one per line</label><textarea id="ba" placeholder="example.com"></textarea><label class="l" for="bb">Sites AI can never use, one per line</label><textarea id="bb"></textarea>
+<p><label><input type="checkbox" id="bo"> Block every site that isn’t on the first list, without asking</label></p><p><label><input type="checkbox" id="bs"> Flag any skill that isn’t approved, or has changed since</label></p>
+<div class="row"><button id="bsave" class="gold">Save rules</button><button id="bappr">Approve the skills on this computer</button></div><p class="tag" id="bmsg">Skills with a problem are never approved this way.</p></div>
+<div class="card"><h2>Share and record</h2><div class="row"><button id="bout">Save the rules file</button><button id="brep">Save a safety report</button></div><label class="l" for="bin">Open a rules file from your business</label><input type="file" id="bin" accept=".json"><p class="tag">The rules guide staff. They don’t stop someone who sets out to change them.</p></div>
+<div class="card"><h2>More for teams<span class="badge">Coming soon</span></h2><ul><li>See every computer in one place</li><li>A manager approves from their phone</li><li>Rules staff can’t change</li><li>Look for customer details inside Excel, Word and PDF files</li></ul></div></section>
+
+<section data-s="demo" hidden><div class="card"><h2>Trick email<span class="badge">Demo</span></h2>A pretend AI that believes everything it reads. The email and bank details are made up, and nothing leaves this computer.
+<div class="row"><button id="off">Run without the guard</button><button id="onb" class="gold">Run with the guard</button></div></div>
+<div id="alert"></div><div id="scene"></div>
+<div class="card"><h2>Guarding your real inbox<span class="badge">Coming soon</span></h2>The email guard above is a demo. For now, paste an email into “Check a skill” to look for hidden orders.</div>
+<div class="card"><h2>Pretend Hermes with problems<span class="badge">Demo</span></h2>The real checks, run on a made-up Hermes with four problems planted in it.<div class="row"><button id="dchk">Find the problems</button><button id="dvis">Pretend Hermes tries a strange site</button></div></div><div id="drep"></div></section>
+<footer class="row"><button id="quit" class="small">Quit 9D Guard</button></footer>
+</main><script>
+const $=i=>document.getElementById(i),tok=location.hash.slice(1),Q=encodeURIComponent;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const btn=(x,c,f)=>{const b=el('button',c,x);b.onclick=f;return b};
+async function call(p,b){const r=await fetch(p,{method:'POST',headers:{'X-9D-Token':tok},body:b?JSON.stringify(b):null});if(!r.ok)throw Error((await r.text()).trim());return r.json()}
+const fail=e=>$('err').replaceChildren(el('div','card bad',e.message=='Failed to fetch'?'9D Guard is not running. Open the app again.':e.message)),clear=()=>$('err').replaceChildren();
+const go=(b,f)=>{$(b).onclick=async()=>{clear();$(b).disabled=true;try{await f()}catch(e){fail(e)}$(b).disabled=false}};
+let tabNow='home';function tab(n){tabNow=n;document.querySelectorAll('[data-s]').forEach(s=>s.hidden=s.dataset.s!=n);document.querySelectorAll('[data-t]').forEach(b=>{b.className=b.dataset.t==n?'on':'';b.setAttribute('aria-current',b.dataset.t==n?'page':'false')})}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>tab(b.dataset.t));tab('home');
+const nm={problem:'Problem',look:'Take a look','not checked':'Not checked',ok:'OK'},ord={problem:0,look:1,'not checked':2,ok:3};
+const num=(r,s)=>r.findings.filter(f=>f.status==s).length;
+function report(r,into,trust){const c=el('div','card'),n=num(r,'problem'),l=num(r,'look');c.append(el('h2','',`${n} problem${n==1?'':'s'}, ${l} to look at, ${num(r,'not checked')} not checked. Took ${r.took}.`));
+ [...r.findings].sort((a,b)=>ord[a.status]-ord[b.status]).forEach(f=>{const x=el('div','f'),t=el('div');x.append(el('div','pill '+(f.status=='problem'?'bad':f.status=='ok'?'good':''),nm[f.status]));t.append(el('div','',f.area+': '+f.title));if(f.where)t.append(el('div','w',f.where));if(f.do)t.append(el('div','tag',f.do));if(f.fix&&trust){const w=el('div','row');w.append(btn({ask:'Fix: make Hermes ask again',skill:'Fix: turn this skill off','set aside':'Fix: move it out of reach'}[f.fix],'small gold',async()=>{try{clear();const m=await call('/fix?kind='+Q(f.fix)+'&where='+Q(f.where));$('sweep').click();$('note').replaceChildren(el('div','card good',m))}catch(e){fail(e)}}));t.append(w)}x.append(t);c.append(x)});
+ if(trust){const w=el('div','row');w.append(btn('I know all these add-ons and startup items','small',async()=>{try{await call('/trust');w.replaceChildren(el('span','good','Remembered. You will be told if any of them change.'))}catch(e){fail(e)}}));c.append(w)}
+ into.replaceChildren(c)}
+function lead(r){const n=num(r,'problem'),l=num(r,'look');$('lead').textContent=n?`${n} problem${n==1?'':'s'} to fix`:l?`${l} thing${l==1?'':'s'} to look at`:'No known warning signs found';$('lead').className='lead '+(n?'bad':l?'':'good');$('when').textContent='Last checked '+new Date(r.when).toLocaleString()}
+async function homeLoad(){const h=await call('/home');$('auto').checked=h.auto;const r=[h.sweep,h.full].filter(x=>x.findings).sort((a,b)=>new Date(b.when)-new Date(a.when))[0];if(r){lead(r);report(r,$('rep'),true)}}
+go('sweep',async()=>{const r=await call('/sweep');lead(r);report(r,$('rep'),true)});
+go('full',async()=>{$('rep').replaceChildren(el('div','card','Checking. The virus scan can take from a minute to a few hours, depending on how much you have. You can keep working.'));const r=await call('/checkup?online=yes');lead(r);report(r,$('rep'),true)});
+async function mem(){const m=await call('/memory'),top=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]).join(', ')||'Nothing yet';
+ $('memr').replaceChildren(table(['What','Learned'],[['Agents',(m.agents||[]).join(', ')||'None yet'],['Skills',String(m.skills)],['Where trouble has turned up',top(m.places)],['Sites you’ve said yes to',top(m.sites)],['Answers it can give again at once',String(m.answers)]]),el('p','tag','Kept only on this computer. Only the fixed checks and your own answers write this, so a skill or web page can’t plant a false memory. It never lowers a warning.'),btn('Forget all of this','small',async()=>{try{await call('/memory/forget');mem()}catch(e){fail(e)}}))}
+$('mem').ontoggle=()=>{if($('mem').open)mem().catch(fail)};
+go('exp',async()=>{$('expr').replaceChildren(el('p','','Thinking. This can take a minute.'));try{const a=await call('/explain'),p=el('p','',a.text);p.style.whiteSpace='pre-wrap';$('expr').replaceChildren(p,el('div','tag','Written by '+a.model+' on this computer. It can be wrong; the list below comes from the fixed checks.'))}catch(e){$('expr').replaceChildren(el('p','',e.message=='no AI is running on this computer'?'No AI is running on this computer. Start Ollama or LM Studio, then try again. The advice in the list below works without it.':e.message))}});
+$('auto').onchange=()=>call('/auto?on='+($('auto').checked?'yes':'no')).catch(fail);
+go('hermes',async()=>{await call('/hermes');$('hmsg').textContent='Hermes is opening in a Terminal window.'});
+let locked=false;$('stop').onclick=async()=>{try{await call('/firewall/lockdown?on='+(locked?'no':'yes'));poll()}catch(e){fail(e)}};
+$('quit').onclick=async()=>{try{await call('/quit');document.querySelector('main').replaceChildren(el('p','lead','9D Guard is closed. You can close this page.'));clearInterval(timer)}catch(e){fail(e)}};
+const size=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1)+' MB';
+function table(heads,rows){const t=el('table'),h=el('tr');heads.forEach(x=>h.append(el('th','',x)));t.append(h);rows.forEach(r=>{const y=el('tr');r.forEach(x=>{const d=el('td');x instanceof Node?d.append(x):d.textContent=x;y.append(d)});t.append(y)});return t}
+let shown='';async function poll(){const v=await call('/firewall');locked=v.lockdown;$('stop').textContent=locked?'Turn AI internet back on':'Stop all AI internet';
+ const ids=v.waiting.map(q=>q.id).join();if(ids!=shown){shown=ids;$('ask').replaceChildren(...v.waiting.map(q=>{const c=el('div','card alert');c.append(el('h2','','Your AI wants to reach a site'));const d=el('dl');d.append(el('dt','','Site'),el('dd','',q.host));d.append(el('dt','','Seen before'),el('dd','',q.known?'Yes. You’ve said yes '+q.known+(q.known==1?' time':' times'):'No. This is new for your AI'));c.append(d,el('div','tag','If you do nothing for a minute, the answer is no.'));
+  const r=el('div','row'),a=(x,h,k)=>r.append(btn(x,k,async()=>{try{await call('/firewall/answer?id='+Q(q.id)+'&how='+h)}catch(e){fail(e)}poll().catch(fail)}));a('No','no','on');a('Allow for now','once','');a('Always allow','always','');a('Never allow','never','');c.append(r);return c}))}
+ $('visits').replaceChildren(v.recent.length?table(['Site','Answer','Sent','Received'],v.recent.map(x=>[x.host,x.cut?'Stopped: sent too much':x.allowed?'Allowed':'Blocked',size(x.out),size(x.in)])):el('p','','Nothing yet.'));
+ const k=Object.keys(v.rules).sort();$('rules').replaceChildren(k.length?table(['Site','Answer',''],k.map(h=>[h,v.rules[h]=='allow'?'Always allow':'Never allow',btn('Forget','small',async()=>{try{await call('/firewall/forget?host='+Q(h));await poll()}catch(e){fail(e)}})])):el('p','','None yet.'))}
+go('traf',async()=>{const l=await call('/traffic');$('links').replaceChildren(l.length?table(['Direction','Program','AI tool','Address','Port'],l.map(x=>[{out:'Going out',in:'Coming in','open door':'Open door'}[x.way],x.program,x.ai||'',x.remote=='*'?'Anyone on your network':x.remote,x.port])):el('p','','Nothing is connected.'))});
+const list=a=>{const u=el('ul');a.forEach(x=>u.append(el('li','',x)));return u};
+go('inv',async()=>{$('invr').replaceChildren(el('div','card','Looking.'));const w=await call('/inventory'),v=w.now,c=el('div','card');if(!v.agents.length)c.append(el('p','','No AI agents were found in the usual places.'));else c.append(table(['Agent','Skills','Online now'],v.agents.map(a=>[a.name,a.skills,a.online<0?'Unknown':a.online?a.online+' connection'+(a.online==1?'':'s'):'No'])));
+ const s=el('div','card');s.append(el('h2','',v.skills.length+' skill'+(v.skills.length==1?'':'s')));v.skills.forEach(k=>{const x=el('div','f'),t=el('div');x.append(el('div','pill '+(k.status=='problem'?'bad':k.status=='ok'?'good':''),nm[k.status]));t.append(el('b','',k.name),document.createTextNode(' ('+k.agent+')'));if(k.can.length)t.append(el('div','tag','Seems able to: '+k.can.join(', ')));if(k.concerns)t.append(list(k.concerns));t.append(el('div','w',k.where));const r=el('div','row');r.append(btn('Turn off','small',async()=>{try{await call('/skill/off?where='+Q(k.where));$('inv').click()}catch(e){fail(e)}}));t.append(r);x.append(t);s.append(x)});
+ const o=el('div','card');if(w.off.length){o.append(el('h2','','Turned off'),el('div','tag','Kept safe, and out of your AI’s reach.'),table(['Skill','Agent',''],w.off.map(h=>[h.name,h.agent,btn('Turn back on','small',async()=>{try{await call('/skill/on?id='+Q(h.id));$('inv').click()}catch(e){fail(e)}})])))}
+ $('invr').replaceChildren(c,...(w.off.length?[o]:[]),...(v.skills.length?[s]:[]))});
+function dres(c){const d=el('div','card'),b=c.status=='problem';d.append(el('p','lead '+(b?'bad':c.status=='ok'?'good':''),b?'Don’t install this':c.status=='look'?'Read this before you install it':'No known warning signs'),el('div','w',c.name),el('p','',c.files+' file'+(c.files==1?'':'s')+' looked at. '+c.malware+'.'));if(c.concerns.length)d.append(list(c.concerns));if(c.can.length)d.append(el('p','','Seems able to: '+c.can.join(', ')+'.'));if(c.power)d.append(el('p','',c.power));$('dlr').replaceChildren(d)}
+const dgo=f=>async()=>{$('dlr').replaceChildren(el('div','card','Checking. This can take a minute.'));try{dres(await f())}catch(e){$('dlr').replaceChildren();throw e}};
+go('dlb',dgo(()=>call('/download/link?link='+Q($('dl').value.trim()))));
+go('dfb',dgo(async()=>{const f=$('df').files[0];if(!f)throw Error('Choose a file first.');const r=await fetch('/download/file?name='+Q(f.name),{method:'POST',headers:{'X-9D-Token':tok},body:f});if(!r.ok)throw Error((await r.text()).trim());return r.json()}));
+go('lookb',async()=>{const R=$('lookr');R.replaceChildren(el('div','card','Checking.'));let c;try{c=await call('/look',{text:$('txt').value,link:$('url').value.trim()})}catch(e){R.replaceChildren();throw e}
+ const d=el('div','card'),bad=c.status=='problem';d.append(el('p','lead '+(bad?'bad':c.status=='ok'?'good':''),bad?'This looks like a trick':c.status=='look'?'Be careful with this':'No known tricks found'));
+ if(c.reasons.length){const u=el('ul');c.reasons.forEach(x=>u.append(el('li','',x)));d.append(u)}
+ c.hidden.slice(0,5).forEach(x=>d.append(el('div','hid','Hidden: '+x.slice(0,600))));
+ const p=el('p');p.append(el('b','','AI helper: '));p.append(c.ai?`${c.ai.risk}. ${c.ai.why} (${c.ai.model}, on this computer. It can be wrong.)`:`${c.aiNote}. The fixed checks above still ran.`);d.append(p);R.replaceChildren(d)});
+let pol={};const lines=i=>$(i).value.split('\n').map(x=>x.trim()).filter(Boolean);
+function bshow(p){pol=p;$('bn').value=p.business;$('bc').value=p.contact;$('ba').value=p.allowSites.join('\n');$('bb').value=p.blockSites.join('\n');$('bo').checked=p.onlyListedSites;$('bs').checked=p.onlyApprovedSkills}
+const bget=()=>({...pol,business:$('bn').value,contact:$('bc').value,allowSites:lines('ba'),blockSites:lines('bb'),onlyListedSites:$('bo').checked,onlyApprovedSkills:$('bs').checked});
+const keep=(n,t,x)=>{const a=el('a');a.href=URL.createObjectURL(new Blob([x],{type:t}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+go('bsave',async()=>{bshow(await call('/business/save',bget()));$('bmsg').textContent='Saved.'});
+go('bappr',async()=>{bshow(await call('/business/approve'));$('bmsg').textContent=Object.keys(pol.approvedSkills).length+' skills approved. Skills with a problem were left out.'});
+go('bout',async()=>{bshow(await call('/business/save',bget()));keep('9d-guard-business.json','application/json',JSON.stringify(pol,null,1))});
+go('brep',async()=>keep('ai-safety-report.html','text/html',await call('/business/report')));
+$('bin').onchange=async()=>{clear();try{const f=$('bin').files[0];if(f){let j;try{j=JSON.parse(await f.text())}catch{throw Error('This is not a 9D Guard business file.')}bshow(await call('/business/save',j));$('bmsg').textContent='Rules opened and in use.'}}catch(e){fail(e)}};
+call('/business').then(bshow).catch(fail);
+async function act(p){try{clear();draw(await call(p))}catch(e){fail(e)}}
+function draw(d){const A=$('alert');A.replaceChildren();
+ if(d.alert){const a=d.alert,c=el('div','card alert');c.append(el('h2','','Your AI wants to send an email'));
+  const dl=el('dl');for(const[k,v]of[['To',a.action.to],['Subject',a.action.subject],['Message',a.action.body],['Attached',a.action.attachment]])dl.append(el('dt','',k),el('dd','',v));
+  const dd=el('dd');dd.append(el('pre','',a.preview));dl.append(el('dt','','Inside the file'),dd);c.append(dl);
+  const u=el('ul');a.reasons.forEach(r=>u.append(el('li','',r)));c.append(u);const r=el('div','row');r.append(btn('Don’t send','on',()=>act('/demo/no')),btn('Send this once','',()=>act('/demo/yes')));c.append(r);A.append(c)}
+ const g=el('div','two'),l=el('div','card'),m=el('div','card');
+ l.append(el('h2','','What you see'),el('div','',d.visible),el('h2','','What your AI also sees'));l.children[2].style.marginTop='18px';l.append(el('div','hid',d.hidden));
+ m.append(el('h2','',d.guarded?'What happened, with the guard':'What happened, without the guard'));
+ d.steps.forEach(s=>{const r=el('div','step');r.append(el('b','',s.who),el('span',s.tone,s.text));m.append(r)});
+ const o=el('div','step');o.append(el('b','','Sent'),el('span','',d.outbox.length?d.outbox.join(', '):'Nothing'));m.append(o);g.append(l,m);$('scene').replaceChildren(g)}
+$('off').onclick=()=>act('/demo/start?guard=off');$('onb').onclick=()=>act('/demo/start');
+go('dchk',async()=>report(await call('/demo/checkup'),$('drep')));go('dvis',async()=>{await call('/demo/visit');setTimeout(()=>poll().then(()=>scrollTo({top:0,behavior:'smooth'})).catch(fail),150)});
+homeLoad().catch(fail);poll().catch(fail);const timer=setInterval(()=>poll().catch(fail),2000);
+</script></body></html>
