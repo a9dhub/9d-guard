@@ -1,9 +1,7 @@
 name: Mac app
 on:
-  push:
-    tags: ["v*"]
   pull_request:
-  workflow_dispatch:
+  workflow_dispatch: # the "Run workflow" button: builds, tests, then publishes
 permissions:
   contents: read
 jobs:
@@ -30,19 +28,19 @@ jobs:
             dist/9D-Guard-Mac.zip
             dist/9D-Guard-Mac.zip.sha256
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Releases here are locked once published, so the app goes in first.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: 9D-Guard-Mac-macos-15
-      - name: Add the tested app to the release
-        run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --prerelease --title "9D Guard $GITHUB_REF_NAME (early test version)" --notes "Early test version. See the README for how to open it and what it can't do yet."
-          gh release upload "$GITHUB_REF_NAME" 9D-Guard-Mac.zip 9D-Guard-Mac.zip.sha256 --clobber
+          path: out
+      - run: mac/release.sh
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
