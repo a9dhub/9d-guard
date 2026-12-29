@@ -499,6 +499,7 @@ func fullCheckup(p Places, dir string, online bool) Report {
 	add(checkCustomerData(p))
 	add(checkMac())
 	if online {
+		add(checkOwnVersion())
 		add(checkUpdates())
 	} else {
 		add([]Finding{{"Updates", NotChecked, "Offline checkup", "", "Run with --online to check for updates too.", ""}})

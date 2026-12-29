@@ -18,6 +18,8 @@ signs, and can't prove a computer is clean.
 | Full checkup with a virus scan (needs the free ClamAV) | Working |
 | Start Hermes so it must ask before reaching each new site | Working in tests on real Macs, not yet tried with real Hermes |
 | Business rules file, approved skills, safety report | Working |
+| Manager lock: only devices you pair can say yes, by fingerprint, face or passcode | Beta: tested with a pretend device, not yet with real Touch ID or a phone |
+| Update button | Working in tests, from 0.3.0 onwards |
 | AI helper that explains problems (needs Ollama, LM Studio or llama.cpp) | Beta: 19 of 20 test messages right with a 7B model, 17 of 20 with a 1.5B one |
 | Email guard | Demo, with a pretend AI |
 | Guarding a real inbox, managing many computers, rules staff can't change | Coming soon |
@@ -33,6 +35,11 @@ signs, and can't prove a computer is clean.
    and choose **Open Anyway**. Only do this for a copy from this page.
 
 The app opens as a page in your browser. To close it, use **Quit 9D Guard**.
+
+**Updating:** press **Check for updates** at the bottom of the page. Versions
+before 0.3.0 don't have that button, so download the new zip once and let it
+replace the old app. Your settings are kept. Older versions stay on the Releases
+page.
 
 **With Terminal** (needs [Go](https://go.dev/dl/), builds it from this code)
 
@@ -54,11 +61,17 @@ and `run -- hermes`. Run `./9dguard` to list them.
 - **The helper's memory can't be planted.** It learns which agents, trouble spots
   and sites are usual on your computer, and stays on it. Only the fixed checks and
   your own answers write to it. You can see it and clear it on the Home page.
+- **The manager lock** uses passkeys. Each paired device makes its own secret key
+  and never hands it over, and each yes is good for one exact action, once.
+  Saying no never needs the manager.
+- **Updates are checked** against the fingerprint GitHub publishes for that
+  release before they are installed, and the old version is kept.
 - **No answer means no.** If the diary can't be written, connections are refused.
 - **On a Mac, the AI runs in a locked box** (Apple's `sandbox-exec`). It can reach
   only 9D Guard's door and local AI models, and can't read 9D Guard's files.
 - **What it sends out:** links and sites you ask it to check, the names of
-  packages a skill installs (to npm or PyPI), and update checks (ClamAV, GitHub).
+  packages a skill installs (to npm or PyPI), and update checks (ClamAV, GitHub),
+  which also run by themselves with the weekly checkup.
   There is no 9D Guard server.
 
 ## Known limits
@@ -70,7 +83,12 @@ and `run -- hermes`. Run `./9dguard` to list them.
   your Mac to do something for it.
 - It is not a live virus scanner, and Excel, Word and PDF files are not searched
   for customer details.
-- Someone using the computer can change its settings and business rules.
+- The manager lock covers 9D Guard's own page. Someone who can change files on the
+  computer, or an AI that wasn't started through 9D Guard, could still change its
+  settings files.
+- **Lost every paired device?** Quit 9D Guard, delete `managers.json` in the hidden
+  `.9d-guard` folder in your home folder, and open it again.
+- Updates are only as safe as this GitHub account, so keep two-step sign-in on.
 - On Linux the box is not locked: the AI is only asked to use the guard.
 
 ## Memory use

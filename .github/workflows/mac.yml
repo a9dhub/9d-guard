@@ -1,5 +1,7 @@
 name: Mac app
 on:
+  push:
+    branches: [main] # builds and tests, but does not publish
   pull_request:
   workflow_dispatch: # the "Run workflow" button: builds, tests, then publishes
 permissions:

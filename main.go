@@ -94,6 +94,9 @@ func cli(cmd string, args []string) error {
 			return fmt.Errorf("--every must be at least 1s")
 		}
 		return watch(p, dir, *every, *online)
+	case "version":
+		fmt.Println(Version)
+		return nil
 	case "open":
 		return openApp(dir)
 	case "serve":

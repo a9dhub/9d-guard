@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/subtle"
 	_ "embed"
 	"encoding/json"
@@ -29,6 +30,8 @@ type server struct {
 	fw    *Firewall
 	ai    *Helper
 	quit  func()
+	mgr   *Managers
+	log   func(LogEntry) error
 }
 
 func (s *server) handler() http.Handler {
@@ -49,6 +52,25 @@ func (s *server) handler() http.Handler {
 				most = maxDownload
 			}
 			r.Body = http.MaxBytesReader(w, r.Body, most)
+			if needsManager(path, r.URL.Query()) {
+				body, err := io.ReadAll(r.Body)
+				if err != nil {
+					http.Error(w, "that is too large", http.StatusRequestEntityTooLarge)
+					return
+				}
+				who, ok := s.mgr.gate(w, r, body)
+				if !ok {
+					return
+				}
+				if who != "" {
+					// No record, no change.
+					if err := s.log(LogEntry{Time: time.Now(), Event: "approved by manager", Action: Action{Kind: path, To: r.URL.RawQuery}, Reasons: []string{"Device: " + who}}); err != nil {
+						http.Error(w, "the diary can't be written, so nothing was changed", http.StatusForbidden)
+						return
+					}
+				}
+				r.Body = io.NopCloser(bytes.NewReader(body))
+			}
 			v, err := fn(r)
 			if err != nil {
 				http.Error(w, err.Error(), http.StatusConflict)
@@ -216,13 +238,38 @@ func (s *server) handler() http.Handler {
 	post("/home", func(*http.Request) (any, error) {
 		sw, _ := loadReport(filepath.Join(s.dir, "last-sweep.json"))
 		full, _ := loadReport(filepath.Join(s.dir, "last-report.json"))
-		return map[string]any{"sweep": sw, "full": full, "auto": !loadSettings(s.dir).AutoSweepOff}, nil
+		return map[string]any{"sweep": sw, "full": full, "auto": !loadSettings(s.dir).AutoSweepOff, "version": Version}, nil
 	})
 	post("/auto", func(r *http.Request) (any, error) {
 		return true, saveJSON(filepath.Join(s.dir, "settings.json"), Settings{AutoSweepOff: r.URL.Query().Get("on") == "no"})
 	})
 	post("/trust", func(*http.Request) (any, error) {
 		return true, saveJSON(filepath.Join(s.dir, "trusted.json"), takeSnapshot(s.p))
+	})
+	post("/manager", func(*http.Request) (any, error) { return s.mgr.view() })
+	post("/manager/start", func(*http.Request) (any, error) { return s.mgr.start() })
+	post("/manager/add", func(r *http.Request) (any, error) { return s.mgr.add(r.Body) })
+	post("/manager/prove", func(r *http.Request) (any, error) {
+		name, err := s.mgr.prove(r.Body)
+		if err == nil {
+			err = s.log(LogEntry{Time: time.Now(), Event: "manager device paired", Action: Action{Kind: "manager", To: name}})
+		}
+		return name, err
+	})
+	post("/manager/remove", func(r *http.Request) (any, error) { return true, s.mgr.remove(r.URL.Query().Get("id")) })
+	post("/update", func(r *http.Request) (any, error) { return findUpdate(r.Context()) })
+	post("/update/install", func(r *http.Request) (any, error) {
+		if !s.busy.TryLock() {
+			return nil, errors.New("wait for the checkup to finish first")
+		}
+		defer s.busy.Unlock()
+		msg, err := updateNow(r.Context(), s.dir)
+		if err == nil && msg == "" {
+			msg = "Updated. The new version will open by itself in a moment, and you can close this page."
+			s.fw.Lockdown(true)
+			time.AfterFunc(500*time.Millisecond, s.quit)
+		}
+		return msg, err
 	})
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Host != s.host { // stops a website pretending to be this address
@@ -251,7 +298,7 @@ func serve(p Places, dir string) error {
 	if err != nil {
 		return err
 	}
-	l, err := net.Listen("tcp", "127.0.0.1:0") // this computer only
+	ls, port, err := listenHere()
 	if err != nil {
 		return err
 	}
@@ -259,7 +306,9 @@ func serve(p Places, dir string) error {
 	if err != nil {
 		return err
 	}
-	s := &server{token: tok, host: l.Addr().String(), p: p, dir: dir, fw: fw, ai: NewHelper(dir)}
+	log := diary(filepath.Join(dir, "diary.jsonl"))
+	host := passkeyHome + ":" + port
+	s := &server{token: tok, host: host, log: log, mgr: &Managers{file: managerFile(dir), origin: "http://" + host, open: map[string]challenge{}}, p: p, dir: dir, fw: fw, ai: NewHelper(dir)}
 	s.quit = func() { os.Remove(sessionFile(dir)); os.Exit(0) }
 	url := "http://" + s.host + "/#" + tok
 	if err := saveJSON(sessionFile(dir), session{url, proxy}); err != nil {
@@ -272,5 +321,37 @@ func serve(p Places, dir string) error {
 			fmt.Fprintln(os.Stderr, "background watch stopped:", err)
 		}
 	}()
-	return (&http.Server{Handler: s.handler(), ReadHeaderTimeout: 5 * time.Second}).Serve(l)
+	web := &http.Server{Handler: s.handler(), ReadHeaderTimeout: 5 * time.Second}
+	stopped := make(chan error, len(ls))
+	for _, l := range ls {
+		go func() { stopped <- web.Serve(l) }()
+	}
+	return <-stopped
+}
+
+// listenHere opens a door for this computer only. "localhost" can mean either
+// of two addresses, so both are held: otherwise another program could take the
+// second one and pretend to be 9D Guard.
+func listenHere() ([]net.Listener, string, error) {
+	six := false
+	if l, err := net.Listen("tcp", "[::1]:0"); err == nil {
+		six = true
+		l.Close()
+	}
+	for i := 0; i < 20; i++ {
+		a, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			return nil, "", err
+		}
+		_, port, _ := net.SplitHostPort(a.Addr().String())
+		if !six {
+			return []net.Listener{a}, port, nil
+		}
+		b, err := net.Listen("tcp", "[::1]:"+port)
+		if err == nil {
+			return []net.Listener{a, b}, port, nil
+		}
+		a.Close()
+	}
+	return nil, "", errors.New("could not open a door on this computer")
 }

@@ -26,6 +26,10 @@ BASE=${URL%%#*}; TOK=${URL##*#}
 post() { curl -s --noproxy '*' -X POST -H "X-9D-Token: $TOK" "$BASE$1"; }
 curl -s --noproxy '*' -o "$HOME/ui.html" "$BASE" && grep -q "9D Guard" "$HOME/ui.html" || fail "no page"
 
+[ "$("$G" version)" = "$(plutil -extract CFBundleShortVersionString raw "dist/9D Guard.app/Contents/Info.plist")" ] || fail "version"
+PORT=${BASE##*:}; PORT=${PORT%/}
+nc -z ::1 "$PORT" || fail "the second address is free for another program to take"
+
 echo "--- the box: going straight to the internet must fail"
 curl -s -m 10 -o /dev/null https://example.com || fail "this Mac has no internet, so the test means nothing"
 "$G" run -- /usr/bin/curl -s -m 10 --noproxy '*' -o /dev/null https://example.com && fail "got out without asking"

@@ -24,7 +24,7 @@ func sessionFile(dir string) string { return filepath.Join(dir, "session.json") 
 func running(dir string) (session, bool) {
 	var s session
 	b, err := os.ReadFile(sessionFile(dir))
-	if err != nil || json.Unmarshal(b, &s) != nil || !strings.HasPrefix(s.URL, "http://127.0.0.1:") {
+	if err != nil || json.Unmarshal(b, &s) != nil || !strings.HasPrefix(s.URL, "http://"+passkeyHome+":") {
 		return s, false
 	}
 	base, tok, ok := strings.Cut(s.URL, "#")
